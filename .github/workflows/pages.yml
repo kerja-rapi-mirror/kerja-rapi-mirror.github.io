@@ -1,0 +1,41 @@
+name: Deploy Kerja Rapi mirror to GitHub Pages
+on:
+  push:
+    branches: ["main"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack site package
+        run: |
+          mkdir -p _site _extract
+          unzip -o kerja-rapi-web-publish-lengkap2.zip -d _extract
+          rm -rf _extract/__MACOSX
+          if [ -f _extract/index.html ]; then
+            cp -a _extract/. _site/
+          else
+            d=$(find _extract -maxdepth 3 -name index.html -print | sort | head -n 1 | xargs -r dirname)
+            echo "Site root: $d"
+            test -n "$d"
+            cp -a "$d"/. _site/
+          fi
+          ls -la _site
+          test -f _site/index.html
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+      - id: deployment
+        uses: actions/deploy-pages@v4
