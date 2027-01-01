@@ -21,7 +21,7 @@ jobs:
       - name: Unpack site package
         run: |
           mkdir -p _site _extract
-          unzip -o kerja-rapi-web-publish-lengkap2.zip -d _extract
+          unzip -o kerja-rapi-web-publish-lengkap3.zip -d _extract
           rm -rf _extract/__MACOSX
           if [ -f _extract/index.html ]; then
             cp -a _extract/. _site/
@@ -33,6 +33,8 @@ jobs:
           fi
           ls -la _site
           test -f _site/index.html
+          test -f _site/demo-3d.html
+          test -f _site/demo-katalog-wa.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
